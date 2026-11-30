@@ -20,7 +20,7 @@ header > a { flex:0 1 380px; min-width:0; }
 .logo { display:block; width:100%; height:auto; }
 :root[data-theme="dark"] .logo { filter:invert(1); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo { filter:invert(1); } }
-nav { display:flex; gap:1.4rem; font-size:.95rem; margin-left:auto; padding-bottom:.4rem; }
+nav { display:flex; gap:1.4rem; font-size:.95rem; flex:1 1 100%; }
 nav a { color:var(--fg); text-decoration:none; border:0; }
 nav a:not(.ico):hover { color:var(--muted); text-decoration:underline; text-decoration-color:var(--accent); text-decoration-thickness:2px; text-underline-offset:.4em; }
 
@@ -49,10 +49,11 @@ footer p { margin:0; }
 #theme svg { width:18px; height:18px; }
 #theme:hover { color:var(--fg); }
 
-nav .ico { border:0; color:var(--muted); line-height:0; display:inline-flex; align-items:center; margin-left:.2rem; }
-nav .ico:first-of-type { margin-left:.8rem; }
+nav .ico { border:0; color:var(--muted); line-height:0; display:inline-flex; align-items:center; }
 nav .ico svg { width:18px; height:18px; }
 nav .ico:hover { color:var(--fg); }
+nav a:not(.ico) + .ico { margin-left:auto; }
+nav .ico + .ico { margin-left:-.9rem; }
 
 /* Thoughts page */
 .intro { display:flex; gap:.9rem; align-items:flex-start; margin:1.2rem 0 1.6rem; }
