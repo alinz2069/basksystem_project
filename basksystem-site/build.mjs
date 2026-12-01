@@ -152,7 +152,7 @@ for (const { name } of pageDefs) {
   if (name === "thoughts") { renderThoughts(); continue; }
   const { meta, html } = read(`content/${name}.md`);
   const t = meta.title || name;
-  fs.writeFileSync(`dist/${name}.html`, page(`${t} - ${site.title}`, `<h2>${esc(t)}</h2>${html}`));
+  fs.writeFileSync(`dist/${name}.html`, page(`${t} - ${site.title}`, `${html}`));
 }
 
 if (site.rss) {
