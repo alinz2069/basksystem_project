@@ -52,8 +52,32 @@
   });
 
   // 點擊：圖示從點擊處「長出來」再淡出
-  if (useClick) addEventListener('click', e =>
-    grows.push({ ch: S.icon, x: e.clientX, y: e.clientY, t0: performance.now(), dur: 1800, size: 48 }));
+    // 判斷點擊位置是否落在文字上
+  const onText = (x, y) => {
+    let node = null;
+    if (document.caretPositionFromPoint) {
+      const c = document.caretPositionFromPoint(x, y);
+      node = c && c.offsetNode;
+    } else if (document.caretRangeFromPoint) {
+      const r = document.caretRangeFromPoint(x, y);
+      node = r && r.startContainer;
+    }
+    if (!node || node.nodeType !== 3) return false;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const pad = 4; // 文字周圍留 4px 容錯
+    return [...range.getClientRects()].some(r =>
+      x >= r.left - pad && x <= r.right + pad &&
+      y >= r.top - pad && y <= r.bottom + pad);
+  };
+
+  if (useClick) addEventListener('click', e => {
+    // 點到連結、按鈕、圖示、logo 等：不觸發
+    if (e.target.closest('a, button, input, textarea, select, label, svg, img, summary, [role="button"]')) return;
+    // 點到文字本身：不觸發
+    if (onText(e.clientX, e.clientY)) return;
+    grows.push({ ch: S.icon, x: e.clientX, y: e.clientY, t0: performance.now(), dur: 1800, size: 48 });
+  });
 
   ctx.textAlign = 'center';
   (function loop(now) {
