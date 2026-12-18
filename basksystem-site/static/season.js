@@ -6,27 +6,19 @@
     autumn: [9, 10, 11],
     winter: [12, 1, 2],
   };
-  const DEFAULT_MODE = 'both'; // 'ambient'（環境粒子）| 'click'（點擊生長）| 'both'
-
-  const FX = {
-    spring: { icon: '🌱', fall: ['🌸', '🌱'], speed: 0.7, drift: 0.6 },
-    summer: { icon: '🌳', fall: ['✨', '🍃'], speed: 0.4, drift: 0.4 },
-    autumn: { icon: '🍁', fall: ['🍁', '🍂'], speed: 1.0, drift: 1.0 },
-    winter: { icon: '❄️', fall: ['❄️', '❅'], speed: 0.8, drift: 0.5 },
-  };
+  const ICONS = { spring: '🌱', summer: '☀️', autumn: '🍁', winter: '❄️' };
+  const SIZE = 18;      // 圖示最終大小（px）
+  const DURATION = 1600; // 整個動畫時長（毫秒）
   // ==================
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  // 預覽用網址參數：?fx=ambient|click|both  &season=spring|summer|autumn|winter
+  // 預覽用：網址加 ?season=spring|summer|autumn|winter
   const q = new URLSearchParams(location.search);
   const month = new Date().getMonth() + 1;
   const autoSeason = Object.keys(SEASON_MONTHS).find(s => SEASON_MONTHS[s].includes(month));
-  const season = FX[q.get('season')] ? q.get('season') : autoSeason;
-  const mode = ['ambient', 'click', 'both'].includes(q.get('fx')) ? q.get('fx') : DEFAULT_MODE;
-  const S = FX[season];
-  const useAmbient = mode !== 'click';
-  const useClick = mode !== 'ambient';
+  const season = ICONS[q.get('season')] ? q.get('season') : autoSeason;
+  const icon = ICONS[season];
 
   // 畫布（支援高清螢幕）
   const cv = document.createElement('canvas');
@@ -40,19 +32,7 @@
   };
   fit(); addEventListener('resize', fit);
 
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const pick = a => a[Math.random() * a.length | 0];
-  const ambient = [], grows = [];
-
-  // 環境粒子：從頂部緩緩飄落
-  const spawnAmbient = () => ambient.push({
-    ch: pick(S.fall), x: rnd(0, innerWidth), y: -20,
-    vx: rnd(-.4, .4) * S.drift, vy: rnd(.5, 1.2) * S.speed,
-    size: rnd(12, 20), a: rnd(.5, .9), ph: rnd(0, 6.28),
-  });
-
-  // 點擊：圖示從點擊處「長出來」再淡出
-    // 判斷點擊位置是否落在文字上
+  // 判斷點擊位置是否落在文字上
   const onText = (x, y) => {
     let node = null;
     if (document.caretPositionFromPoint) {
@@ -65,44 +45,38 @@
     if (!node || node.nodeType !== 3) return false;
     const range = document.createRange();
     range.selectNodeContents(node);
-    const pad = 4; // 文字周圍留 4px 容錯
+    const pad = 4;
     return [...range.getClientRects()].some(r =>
       x >= r.left - pad && x <= r.right + pad &&
       y >= r.top - pad && y <= r.bottom + pad);
   };
 
-  if (useClick) addEventListener('click', e => {
-    // 點到連結、按鈕、圖示、logo 等：不觸發
-    if (e.target.closest('a, button, input, textarea, select, label, svg, img, summary, [role="button"]')) return;
-    // 點到文字本身：不觸發
-    if (onText(e.clientX, e.clientY)) return;
-    grows.push({ ch: S.icon, x: e.clientX, y: e.clientY, t0: performance.now(), dur: 1800, size: 48 });
-  });
+  const grows = [];
+  let running = false;
 
-  ctx.textAlign = 'center';
-  (function loop(now) {
+  function loop(now) {
     ctx.clearRect(0, 0, innerWidth, innerHeight);
-
-    if (useAmbient) {
-      if (Math.random() < .08 && ambient.length < 60) spawnAmbient();
-      for (let i = ambient.length - 1; i >= 0; i--) {
-        const p = ambient[i];
-        p.x += p.vx + Math.sin(now / 900 + p.ph) * .3; p.y += p.vy;
-        if (p.y > innerHeight + 20) { ambient.splice(i, 1); continue; }
-        ctx.globalAlpha = p.a; ctx.font = `${p.size}px serif`; ctx.textBaseline = 'middle';
-        ctx.fillText(p.ch, p.x, p.y);
-      }
-    }
-
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
     for (let i = grows.length - 1; i >= 0; i--) {
-      const g = grows[i], t = (now - g.t0) / g.dur;
+      const g = grows[i], t = (now - g.t0) / DURATION;
       if (t >= 1) { grows.splice(i, 1); continue; }
-      const k = Math.min(t / .4, 1), ease = 1 - (1 - k) ** 3;      // 前 40% 長大
-      ctx.globalAlpha = t < .6 ? 1 : 1 - (t - .6) / .4;            // 後 40% 淡出
-      ctx.font = `${g.size * (.2 + .8 * ease)}px serif`; ctx.textBaseline = 'bottom';
-      ctx.fillText(g.ch, g.x, g.y);                                // 以點擊處為「地面」往上長
+      const k = Math.min(t / .4, 1), ease = 1 - (1 - k) ** 3;  // 前 40%：長大
+      ctx.globalAlpha = t < .6 ? 1 : 1 - (t - .6) / .4;        // 後 40%：淡出
+      ctx.font = `${SIZE * (.25 + .75 * ease)}px serif`;
+      ctx.fillText(icon, g.x, g.y);
     }
     ctx.globalAlpha = 1;
-    requestAnimationFrame(loop);
-  })(performance.now());
+    if (grows.length) requestAnimationFrame(loop);
+    else { running = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+
+  addEventListener('click', e => {
+    // 點到連結、按鈕、圖示、圖片等：不觸發
+    if (e.target.closest('a, button, input, textarea, select, label, svg, img, summary, [role="button"]')) return;
+    // 點到文字：不觸發
+    if (onText(e.clientX, e.clientY)) return;
+    grows.push({ x: e.clientX, y: e.clientY, t0: performance.now() });
+    if (!running) { running = true; requestAnimationFrame(loop); }
+  });
 })();
