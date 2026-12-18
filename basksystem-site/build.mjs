@@ -90,7 +90,7 @@ function page(title, body, script = "") {
   btn.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";root.dataset.theme=n;try{localStorage.setItem("theme",n)}catch(e){}label()});
   label();
 })();
-</script>${script}</body></html>`;
+</script>${script}<script src="/static/season.js" defer></script></body></html>`;
 }
 
 fs.rmSync("dist", { recursive: true, force: true });
