@@ -77,3 +77,6 @@ ul.posts a { color:var(--post); text-decoration:none; }
 ul.posts a:hover { text-decoration:underline; text-underline-offset:.22em; }
 .pdate { color:var(--post); white-space:nowrap; }
 .sep { margin:0 .6rem; }
+.foot-right { display: flex; align-items: center; gap: 14px; }
+.foot-right .rss { color: inherit; text-decoration: none; opacity: .7; }
+.foot-right .rss:hover { opacity: 1; }
