@@ -62,13 +62,13 @@ function page(title, body, script = "") {
     ? `<a href="/"><img class="logo" src="/static/logo.png" alt="${esc(site.title)}"></a>`
     : `<a class="name" href="/">${esc(site.title)}</a>`;
   const icon = has("static/favicon.png") ? `<link rel="icon" href="/static/favicon.png">` : "";
-  const navItems = pageDefs.map((p) => `<a href="/${p.name}.html">${p.label}</a>`);
+  const navItems = pageDefs.map((p) => `<a href="/${p.name}">${p.label}</a>`);
   const social = Object.entries(site.links || {}).filter(([, u]) => u && true)
     .map(([k, u]) => ICONS[k] ? `<a class="ico" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${SOCIAL_LABEL[k]}">${ICONS[k]}</a>` : "").join("");
   const rssLink = site.rss ? `<link rel="alternate" type="application/atom+xml" href="/atom.xml">` : "";
   const rssFoot = site.rss ? `<a class="rss" href="/atom.xml">RSS</a>` : "";
   return `<!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8">
+<html lang="zh-Hans"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>${icon}${rssLink}
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -112,7 +112,7 @@ for (const p of posts) {
 }
 
 const list = `<ul class="posts">` + posts.map((p) =>
-  `<li><a href="/posts/${p.slug}.html">${esc(p.title)}</a><span class="pdate">${p.date}</span></li>`
+  `<li><a href="/posts/${p.slug}">${esc(p.title)}</a><span class="pdate">${p.date}</span></li>`
 ).join("") + `</ul>`;
 fs.writeFileSync("dist/index.html", page(site.title, `<h2>Posts</h2>${list}`));
 
@@ -156,13 +156,15 @@ for (const { name } of pageDefs) {
 
 if (site.rss) {
   const authorName = esc(site.author || site.title);
-  const feedUpdated = `${posts[0]?.date || stamp}T00:00:00Z`; // 取最新文章日期，不再每次构建都变
-  const entries = posts.map((p) =>
-    `<entry><title>${esc(p.title)}</title><link href="${site.url}/posts/${p.slug}.html"/><id>${site.url}/posts/${p.slug}.html</id><updated>${p.date}T00:00:00Z</updated><author><name>${authorName}</name></author><content type="html">${esc(p.html)}</content></entry>`
-  ).join("\n");
+  const iso = (d) => `${d.replace(/\./g, "-")}T00:00:00+08:00`; // 兼容 2026.12.24 与 2026-12-24
+  const feedUpdated = iso(posts[0]?.date || stamp);
+  const entries = posts.map((p) => {
+    const url = `${site.url}/posts/${p.slug}`;
+    return `<entry><title>${esc(p.title)}</title><link href="${url}"/><id>${url}</id><updated>${iso(p.date)}</updated><author><name>${authorName}</name></author><content type="html">${esc(p.html)}</content></entry>`;
+  }).join("\n");
   fs.writeFileSync("dist/atom.xml", `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>${esc(site.title)}</title>
-<link href="${site.url}/"/><id>${site.url}/</id><updated>${feedUpdated}</updated>
+<link href="${site.url}/"/><link rel="self" href="${site.url}/atom.xml"/><id>${site.url}/</id><updated>${feedUpdated}</updated>
 <author><name>${authorName}</name></author>
 ${entries}
 </feed>`);
