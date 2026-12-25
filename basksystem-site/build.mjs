@@ -142,7 +142,9 @@ function renderThoughts() {
   bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.y);history.replaceState(null,"",b.dataset.y==="latest"?location.pathname:"#"+b.dataset.y)})});
   var h=location.hash.slice(1);if(h&&document.querySelector('.tabs button[data-y="'+h+'"]'))show(h);
 })();
-</script>`;
+</script>`;  const html = (intro ? `<div class="intro"><span class="qmark" aria-hidden="true">\u201C</span><p>${esc(intro)}</p></div>` : "") +
+    tabs + `<section class="thoughts">${items}</section>`;
+  fs.writeFileSync("dist/thoughts.html", page(`${meta.title || "Thoughts"} - ${site.title}`, html, script));
 }
 
 for (const { name } of pageDefs) {
