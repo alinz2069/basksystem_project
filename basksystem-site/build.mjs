@@ -63,10 +63,10 @@ function page(title, body, script = "") {
     : `<a class="name" href="/">${esc(site.title)}</a>`;
   const icon = has("static/favicon.png") ? `<link rel="icon" href="/static/favicon.png">` : "";
   const navItems = pageDefs.map((p) => `<a href="/${p.name}.html">${p.label}</a>`);
-  if (site.rss) navItems.push(`<a href="/atom.xml">RSS</a>`);
   const social = Object.entries(site.links || {}).filter(([, u]) => u && true)
     .map(([k, u]) => ICONS[k] ? `<a class="ico" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${SOCIAL_LABEL[k]}">${ICONS[k]}</a>` : "").join("");
   const rssLink = site.rss ? `<link rel="alternate" type="application/atom+xml" href="/atom.xml">` : "";
+  const rssFoot = site.rss ? `<a class="rss" href="/atom.xml">RSS</a>` : "";
   return `<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
