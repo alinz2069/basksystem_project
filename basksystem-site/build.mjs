@@ -78,8 +78,8 @@ function page(title, body, script = "") {
 <body><header>${head}
 <nav>${navItems.join("")}${social}</nav></header>
 <main>${body}</main>
-<footer><p class="meta">\u00A9${yr} ${esc(site.author || "")}<span class="sep">|</span>Last updated ${stamp}</p>
-<button id="theme" type="button" aria-label="Toggle light / dark"></button></footer>
+<footer><p class="meta">Last updated ${stamp}</p>
+<div class="foot-right"><button id="theme" type="button" aria-label="Toggle light / dark"></button>${rssFoot}</div></footer>
 <script>
 (function(){
   var root=document.documentElement,btn=document.getElementById("theme");
