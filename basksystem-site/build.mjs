@@ -156,13 +156,15 @@ for (const { name } of pageDefs) {
 }
 
 if (site.rss) {
+  const authorName = esc(site.author || site.title);
+  const feedUpdated = `${posts[0]?.date || stamp}T00:00:00Z`; // 取最新文章日期，不再每次构建都变
   const entries = posts.map((p) =>
-    `<entry><title>${esc(p.title)}</title><link href="${site.url}/posts/${p.slug}.html"/><id>${site.url}/posts/${p.slug}.html</id><updated>${p.date}T00:00:00Z</updated><content type="html">${esc(p.html)}</content></entry>`
+    `<entry><title>${esc(p.title)}</title><link href="${site.url}/posts/${p.slug}.html"/><id>${site.url}/posts/${p.slug}.html</id><updated>${p.date}T00:00:00Z</updated><author><name>${authorName}</name></author><content type="html">${esc(p.html)}</content></entry>`
   ).join("\n");
   fs.writeFileSync("dist/atom.xml", `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>${esc(site.title)}</title>
-<link href="${site.url}/"/><id>${site.url}/</id><updated>${now.toISOString()}</updated>
-<author><name>${esc(site.title)}</name></author>
+<link href="${site.url}/"/><id>${site.url}/</id><updated>${feedUpdated}</updated>
+<author><name>${authorName}</name></author>
 ${entries}
 </feed>`);
 }
